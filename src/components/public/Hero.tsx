@@ -60,17 +60,23 @@ export const Hero: React.FC<HeroProps> = ({ profile }) => {
     };
   }, [parallaxScale]);
 
-  const typingSequence = React.useMemo(() => {
-    const list = profile.typing_texts.length
-      ? profile.typing_texts
+  const typingList = React.useMemo(() => {
+    const cleaned = (profile.typing_texts || []).map((t) => t.trim()).filter(Boolean);
+    return cleaned.length
+      ? cleaned
       : ['Software Engineer', 'Python Developer', 'Problem Solver'];
+  }, [profile.typing_texts]);
+
+  const typingKey = typingList.join('|');
+
+  const typingSequence = React.useMemo(() => {
     const seq: (string | number)[] = [];
-    list.forEach((text) => {
+    typingList.forEach((text) => {
       seq.push(text);
       seq.push(2000);
     });
     return seq;
-  }, [profile.typing_texts]);
+  }, [typingList]);
 
   const hasResume = Boolean(
     profile.resume_url && profile.resume_url.trim() !== '' && profile.resume_url.trim() !== '#resume'
@@ -305,6 +311,7 @@ export const Hero: React.FC<HeroProps> = ({ profile }) => {
               <span>I'm a</span>
               <span className="text-[var(--accent)]">
                 <TypeAnimation
+                  key={typingKey}
                   sequence={typingSequence}
                   wrapper="span"
                   speed={50}
