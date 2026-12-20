@@ -642,7 +642,9 @@ VALUES (
     "cardBorderEffect": "accent",
     "effects3dEnabled": true,
     "hero3dEnabled": true,
-    "effectStrength": "medium"
+    "effectStrength": "medium",
+    "designVariant": "classic",
+    "monoFontFamily": "JetBrains Mono"
   }'::jsonb,
   true,
   'medium'
@@ -862,6 +864,41 @@ INSERT INTO public.projects (
     'Learned how dictionary lookup tables make game code simpler and easier to read.',
     ARRAY[]::text[],
     3
+  ),
+  (
+    '4',
+    'digital-evote-india',
+    'Digital e-Vote India',
+    'An online Indian voting platform built with React, TypeScript, and Tailwind CSS on the frontend and Python FastAPI with SQLite on the backend, featuring EVM/VVPAT simulation and SHA-256 tamper verification.',
+    'Full Stack',
+    'Full Stack Developer',
+    '2 Months',
+    ARRAY['React', 'TypeScript', 'Tailwind CSS', 'Python', 'FastAPI', 'SQLite'],
+    '',
+    'https://github.com/abhinandan169/digital-evote-india',
+    'https://digital-evote-india.vercel.app/',
+    true,
+    false,
+    'published',
+    '2026',
+    ARRAY[
+      '3-step voter identity verification & EVM/VVPAT slip preview',
+      'SHA-256 vote receipt & server tamper detection check',
+      'Form-6 registration, candidate comparison & admin counting'
+    ],
+    'Demonstrating how digital voting workflows can preserve ballot secrecy, prevent duplicate voting, and let citizens independently verify that their vote was recorded without tampering.',
+    'Built an end-to-end digital voting simulator with EPIC/Aadhaar, OTP, and face verification steps, an interactive EVM booth with 7-second VVPAT slip preview, and SHA-256 receipt verification backed by FastAPI and SQLite.',
+    ARRAY[
+      '3-step voter verification: EPIC + Aadhaar last 4 digits, 6-digit OTP, and live camera check',
+      'Interactive EVM ballot with party symbols, NOTA option, and 7-second VVPAT paper slip preview',
+      'Printable digital vote receipt with Receipt ID, slip number, and SHA-256 verification hash',
+      'Voter services portal for Form-6 registration, candidate comparison, and booth complaints',
+      'Admin control panel with Start/Stop voting, area-wise counting, EVM-VVPAT audit, and CSV export'
+    ],
+    'Enforcing a strict one-person one-vote lock while keeping candidate selections private and detectable against unauthorized database modification.',
+    'Gained hands-on experience connecting a React + TypeScript frontend to a Python FastAPI + SQLite backend with SHA-256 integrity checks.',
+    ARRAY[]::text[],
+    4
   )
 ON CONFLICT (id) DO NOTHING;
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { TechStackItem } from '../../types';
 import { api, defaultTechStack, defaultCurrentlyLearning } from '../../services/api';
 import { withCacheBust } from '../../lib/storage';
+import { useTheme } from '../../context/ThemeContext';
 import { AnimatedSectionTitle, Tilt3D } from '../common/MotionPrimitives';
 
 interface TechStackProps {
@@ -13,6 +14,8 @@ export const TechStack: React.FC<TechStackProps> = ({
   items: propItems,
   currentlyLearning: propLearning,
 }) => {
+  const { theme } = useTheme();
+  const isEditorial = theme.designVariant === 'editorial';
   const [fetchedItems, setFetchedItems] = useState<TechStackItem[]>(propItems ?? defaultTechStack);
   const [fetchedLearning, setFetchedLearning] = useState<string[]>(
     propLearning ?? defaultCurrentlyLearning
@@ -107,6 +110,125 @@ export const TechStack: React.FC<TechStackProps> = ({
     if (item.level === 'Learning') return 2;
     return 0;
   };
+
+  if (isEditorial) {
+    return (
+      <section
+        data-testid="tech-stack-section"
+        className="section-y bg-[var(--bg)] border-y border-[var(--border)]"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          {/* Editorial Header: STACK ——— DAILY DRIVERS */}
+          <div className="mb-8 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--accent-text)]">
+                Stack
+              </span>
+              <span className="inline-block w-10 h-[1px] bg-[var(--accent)]" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                Daily Drivers
+              </span>
+            </div>
+            <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+              Languages, databases, and tools I reach for when building projects and solving problems.
+            </p>
+          </div>
+
+          {/* Filter Pills Row */}
+          {categories.length > 2 && (
+            <div
+              role="tablist"
+              aria-label="Filter tech stack by category"
+              className="flex flex-wrap items-center gap-2 mb-7"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mr-1">
+                Filter:
+              </span>
+              {categories.map((cat) => {
+                const active = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedCategory(cat)}
+                    data-testid={`tech-filter-${cat.toLowerCase().replace(/\s+/g, '-')}`}
+                    className={`px-3.5 py-1.5 rounded-full font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] transition-all duration-200 border ${
+                      active
+                        ? 'bg-[var(--accent)] border-[var(--accent)] font-semibold'
+                        : 'bg-[var(--bg-alt)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--text)]'
+                    }`}
+                    style={active ? { color: 'var(--accent-fg, #FFFFFF)' } : undefined}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Compact Sharp Rectangular Chips */}
+          <div ref={gridRef} className="flex flex-wrap gap-2.5 sm:gap-3">
+            {filteredItems.map((tech) => {
+              const showImage = Boolean(tech.logoUrl && !failedImages[tech.id]);
+              const isGitHubIcon =
+                tech.name.toLowerCase().includes('github') ||
+                (tech.logoUrl || '').toLowerCase().includes('github');
+
+              return (
+                <div
+                  key={tech.id}
+                  data-testid={`tech-card-${tech.id}`}
+                  className="glow-card inline-flex items-center gap-2.5 px-3.5 py-2 rounded-[2px] border border-[var(--border)] bg-[var(--bg-alt)] hover:border-[var(--accent)] transition-colors"
+                >
+                  <div className="w-4 h-4 flex items-center justify-center shrink-0 overflow-hidden">
+                    {showImage ? (
+                      <img
+                        src={withCacheBust(tech.logoUrl)}
+                        alt={`${tech.name} logo`}
+                        loading="lazy"
+                        onError={() =>
+                          setFailedImages((prev) => ({ ...prev, [tech.id]: true }))
+                        }
+                        className={`w-full h-full object-contain ${isGitHubIcon ? 'dark:invert' : ''}`}
+                      />
+                    ) : (
+                      <span className="font-mono text-[10px] font-bold text-[var(--accent-text)]">
+                        {tech.iconCode || tech.name.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono text-xs text-[var(--text)] whitespace-nowrap">
+                    {tech.name}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {learningList.length > 0 && (
+            <div
+              data-testid="currently-learning-strip"
+              className="mt-8 pt-5 border-t border-[var(--border)] flex flex-wrap items-center gap-3"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                Currently Learning:
+              </span>
+              {learningList.map((topic, idx) => (
+                <span
+                  key={`${topic}-${idx}`}
+                  className="px-2.5 py-1 rounded-[2px] font-mono text-[11px] bg-[var(--bg-alt)] border border-[var(--border)] text-[var(--text-secondary)]"
+                >
+                  {topic}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

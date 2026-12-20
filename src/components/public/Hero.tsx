@@ -1,13 +1,15 @@
 import React, { Suspense, useEffect, useRef } from 'react';
 import { TypeAnimation } from 'react-type-animation';
-import { Briefcase, ArrowRight, Download, Share2, Code2 } from 'lucide-react';
+import { Briefcase, ArrowRight, ArrowUpRight, Download, Share2, Code2 } from 'lucide-react';
 import { Profile } from '../../types';
 import { toast } from 'sonner';
 import { api } from '../../services/api';
 import { withCacheBust } from '../../lib/storage';
 import { useDeviceMotionPrefs } from '../../hooks/usePortfolioEffects';
+import { useTheme } from '../../context/ThemeContext';
 import { Magnetic, Tilt3D } from '../common/MotionPrimitives';
 import { CodingShowcaseCard } from './CodingShowcaseCard';
+import { EditorialOrbit } from './EditorialOrbit';
 
 const Hero3DScene = React.lazy(() => import('./Hero3DScene'));
 
@@ -16,6 +18,8 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ profile }) => {
+  const { theme } = useTheme();
+  const isEditorial = theme.designVariant === 'editorial';
   const { canUseHero3D, effectStrength, parallaxScale } = useDeviceMotionPrefs();
   const topGlowRef = useRef<HTMLDivElement>(null);
   const bottomGlowRef = useRef<HTMLDivElement>(null);
@@ -113,6 +117,126 @@ export const Hero: React.FC<HeroProps> = ({ profile }) => {
       toast.success('Portfolio link copied!');
     }
   };
+
+  if (isEditorial) {
+    const nameParts = (profile.name || 'Abhinandan Kumar').trim().split(/\s+/);
+    const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : nameParts[0];
+    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+    const statusText = `${profile.role || 'BCA Student · Python Developer'}${
+      profile.location ? ` · ${profile.location}` : ''
+    }`;
+
+    return (
+      <section
+        id="home"
+        data-testid="hero-section"
+        className="relative pt-28 sm:pt-32 pb-16 sm:pb-24 overflow-hidden"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Left Copy Column */}
+            <div className="lg:col-span-7 flex flex-col items-start">
+              {/* Thin Status Pill */}
+              <div
+                data-testid="hero-eyebrow"
+                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--bg)]/60 mb-8"
+              >
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
+                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+                  {statusText}
+                </span>
+              </div>
+
+              {/* Stacked Two-Tone Display Name */}
+              <h1
+                data-testid="hero-heading"
+                className="font-heading font-bold leading-[0.96] tracking-[-0.035em] text-[clamp(3.25rem,10vw,6.25rem)] mb-7"
+              >
+                <span className="block text-[var(--text)]">{firstName}</span>
+                {lastName && <span className="block text-[var(--accent-text)]">{lastName}</span>}
+              </h1>
+
+              {/* Intro Paragraph */}
+              <p
+                data-testid="hero-intro"
+                className="text-base sm:text-lg text-[var(--text-secondary)] leading-[1.7] max-w-xl mb-9"
+              >
+                {profile.intro}
+              </p>
+
+              {/* Sharp Editorial Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto mb-12">
+                <Magnetic>
+                  <a
+                    href="#contact"
+                    data-testid="hero-btn-hire"
+                    className="btn-primary justify-center sm:justify-start"
+                  >
+                    <span>Work With Me</span>
+                    <ArrowUpRight size={15} />
+                  </a>
+                </Magnetic>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadResume}
+                  data-testid="hero-btn-download-resume"
+                  className="btn-secondary justify-center sm:justify-start"
+                >
+                  <span>Resume</span>
+                </button>
+
+                <a
+                  href="#projects"
+                  data-testid="hero-btn-projects"
+                  className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors inline-flex items-center justify-center sm:justify-start gap-1.5 px-2 py-2"
+                >
+                  <span>View Projects</span>
+                  <ArrowRight size={13} />
+                </a>
+              </div>
+
+              {/* Hairline Stats Row */}
+              <div
+                data-testid="hero-stats-row"
+                className="w-full pt-6 border-t border-[var(--border)] flex flex-wrap items-center gap-8 sm:gap-12"
+              >
+                <div>
+                  <span className="block font-heading text-2xl sm:text-3xl font-bold text-[var(--text)] tracking-tight">
+                    {profile.years_coding}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                    Years Coding
+                  </span>
+                </div>
+                <div>
+                  <span className="block font-heading text-2xl sm:text-3xl font-bold text-[var(--text)] tracking-tight">
+                    {profile.projects_completed}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                    Projects Built
+                  </span>
+                </div>
+                <div>
+                  <span className="block font-heading text-2xl sm:text-3xl font-bold text-[var(--text)] tracking-tight">
+                    {profile.dsa_problems}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                    DSA Problems
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Orbit Graphic Column */}
+            <div className="lg:col-span-5 flex flex-col items-center justify-center">
+              <EditorialOrbit name={profile.name} />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

@@ -184,6 +184,45 @@ export const defaultProjects: Project[] = [
     learnings: 'Learned how dictionary lookup tables make game code simpler and easier to read.',
     gallery: [],
   },
+  {
+    id: '4',
+    slug: 'digital-evote-india',
+    title: 'Digital e-Vote India',
+    description:
+      'An online Indian voting platform built with React, TypeScript, and Tailwind CSS on the frontend and Python FastAPI with SQLite on the backend, featuring EVM/VVPAT simulation and SHA-256 tamper verification.',
+    category: 'Full Stack',
+    role: 'Full Stack Developer',
+    duration: '2 Months',
+    tech: ['React', 'TypeScript', 'Tailwind CSS', 'Python', 'FastAPI', 'SQLite'],
+    image: '',
+    github_url: 'https://github.com/abhinandan169/digital-evote-india',
+    live_url: 'https://digital-evote-india.vercel.app/',
+    pinned: true,
+    hidden: false,
+    status: 'published',
+    date: '2026',
+    highlights: [
+      '3-step voter identity verification & EVM/VVPAT slip preview',
+      'SHA-256 vote receipt & server tamper detection check',
+      'Form-6 registration, candidate comparison & admin counting',
+    ],
+    problem:
+      'Demonstrating how digital voting workflows can preserve ballot secrecy, prevent duplicate voting, and let citizens independently verify that their vote was recorded without tampering.',
+    solution:
+      'Built an end-to-end digital voting simulator with EPIC/Aadhaar, OTP, and face verification steps, an interactive EVM booth with 7-second VVPAT slip preview, and SHA-256 receipt verification backed by FastAPI and SQLite.',
+    features: [
+      '3-step voter verification: EPIC + Aadhaar last 4 digits, 6-digit OTP, and live camera check',
+      'Interactive EVM ballot with party symbols, NOTA option, and 7-second VVPAT paper slip preview',
+      'Printable digital vote receipt with Receipt ID, slip number, and SHA-256 verification hash',
+      'Voter services portal for Form-6 registration, candidate comparison, and booth complaints',
+      'Admin control panel with Start/Stop voting, area-wise counting, EVM-VVPAT audit, and CSV export',
+    ],
+    challenges:
+      'Enforcing a strict one-person one-vote lock while keeping candidate selections private and detectable against unauthorized database modification.',
+    learnings:
+      'Gained hands-on experience connecting a React + TypeScript frontend to a Python FastAPI + SQLite backend with SHA-256 integrity checks.',
+    gallery: [],
+  },
 ];
 
 export const defaultTechStack: TechStackItem[] = [
@@ -350,6 +389,7 @@ export const defaultTheme: ThemeSettings = {
   effects3dEnabled: true,
   hero3dEnabled: true,
   effectStrength: 'medium',
+  designVariant: 'classic',
 };
 
 export const defaultSections: SectionVisibility = {
@@ -1595,12 +1635,24 @@ export const api = {
         : rawBorderEffect
         ? 'prism'
         : defaultTheme.cardBorderEffect;
+    const designVariant =
+      settings.designVariant === 'editorial' ? 'editorial' : defaultTheme.designVariant;
+    const monoFontFamily =
+      settings.monoFontFamily === 'IBM Plex Mono' ||
+      settings.monoFontFamily === 'JetBrains Mono' ||
+      settings.monoFontFamily === 'Same as site'
+        ? settings.monoFontFamily
+        : designVariant === 'editorial'
+        ? 'IBM Plex Mono'
+        : defaultTheme.monoFontFamily;
     return {
       ...defaultTheme,
       ...settings,
       cardBorderEffect: normalizedBorderEffect,
       hero3dEnabled,
       effectStrength,
+      designVariant,
+      monoFontFamily,
     };
   },
 
@@ -1637,7 +1689,7 @@ export const api = {
     await logActivitySafe(
       'Theme Changed',
       'Appearance',
-      `Applied accent ${theme.defaultAccent || theme.lightPreset}, mode ${theme.defaultMode || (theme.isDark ? 'night' : 'day')}`
+      `Applied design ${theme.designVariant || 'classic'}, accent ${theme.defaultAccent || theme.lightPreset}, mode ${theme.defaultMode || (theme.isDark ? 'night' : 'day')}`
     );
     return theme;
   },

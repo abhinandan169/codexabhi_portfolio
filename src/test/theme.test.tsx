@@ -136,4 +136,49 @@ describe('ThemeProvider precedence', () => {
     expect(screen.getByTestId('mode')).toHaveTextContent('day');
     expect(screen.getByTestId('dark')).toHaveTextContent('false');
   });
+
+  it('applies Editorial Studio surface and font variables when designVariant is editorial', async () => {
+    mockGetTheme.mockResolvedValue({
+      ...defaultTheme,
+      designVariant: 'editorial',
+      defaultMode: 'day',
+      fontFamily: 'Space Grotesk',
+      allowVisitorCustomization: false,
+    });
+
+    render(
+      <ThemeProvider>
+        <ThemeConsumer />
+      </ThemeProvider>
+    );
+
+    await waitFor(() => {
+      expect(document.documentElement.dataset.design).toBe('editorial');
+    });
+    expect(document.documentElement.style.getPropertyValue('--bg')).toBe('#FAF6F0');
+    expect(document.documentElement.style.getPropertyValue('--font-heading')).toContain('Space Grotesk');
+    expect(document.documentElement.style.getPropertyValue('--font-body')).toContain('Space Grotesk');
+    expect(document.documentElement.style.getPropertyValue('--font-sans')).toContain('Space Grotesk');
+    expect(document.documentElement.style.getPropertyValue('--font-mono')).toContain('IBM Plex Mono');
+  });
+
+  it('unifies mono font with site font when monoFontFamily is Same as site', async () => {
+    mockGetTheme.mockResolvedValue({
+      ...defaultTheme,
+      fontFamily: 'Poppins',
+      monoFontFamily: 'Same as site',
+      allowVisitorCustomization: false,
+    });
+
+    render(
+      <ThemeProvider>
+        <ThemeConsumer />
+      </ThemeProvider>
+    );
+
+    await waitFor(() => {
+      expect(document.documentElement.style.getPropertyValue('--font-mono')).toContain('Poppins');
+    });
+    expect(document.documentElement.style.getPropertyValue('--font-body')).toContain('Poppins');
+  });
 });

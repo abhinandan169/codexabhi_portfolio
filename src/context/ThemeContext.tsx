@@ -166,26 +166,54 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     const root = document.documentElement;
+    const isEditorial = theme.designVariant === 'editorial';
     const customHex = theme.customAccentHex || theme.primaryColor;
     const tokens = resolveAccentTokens(effectiveAccent, resolvedIsDark, customHex);
 
+    root.dataset.design = isEditorial ? 'editorial' : 'classic';
+
     if (resolvedIsDark) {
       root.classList.add('dark');
-      const darkConfig = NIGHT_STYLE_THEMES[effectiveNightStyle] || NIGHT_STYLE_THEMES.dark;
+      const darkConfig = isEditorial
+        ? {
+            bg: '#0E0D0B',
+            bgAlt: '#161412',
+            text: '#F6F2EA',
+            textSec: '#A69E93',
+            border: '#2A2622',
+            borderSoft: '#1F1C19',
+          }
+        : NIGHT_STYLE_THEMES[effectiveNightStyle] || NIGHT_STYLE_THEMES.dark;
       root.style.setProperty('--bg', theme.bgOverride || darkConfig.bg);
       root.style.setProperty('--bg-alt', darkConfig.bgAlt);
       root.style.setProperty('--text', theme.textOverride || darkConfig.text);
       root.style.setProperty('--text-secondary', darkConfig.textSec);
       root.style.setProperty('--border', darkConfig.border);
       root.style.setProperty('--border-soft', darkConfig.borderSoft);
+      if (isEditorial) {
+        root.style.setProperty('--text-muted', '#746C62');
+      } else {
+        root.style.setProperty('--text-muted', '#6B7280');
+      }
     } else {
       root.classList.remove('dark');
-      root.style.setProperty('--bg', theme.bgOverride || '#FFFFFF');
-      root.style.setProperty('--bg-alt', '#FAFAFA');
-      root.style.setProperty('--text', theme.textOverride || '#111111');
-      root.style.setProperty('--text-secondary', '#555555');
-      root.style.setProperty('--border', '#E5E7EB');
-      root.style.setProperty('--border-soft', '#F3F4F6');
+      if (isEditorial) {
+        root.style.setProperty('--bg', theme.bgOverride || '#FAF6F0');
+        root.style.setProperty('--bg-alt', '#F2ECE1');
+        root.style.setProperty('--text', theme.textOverride || '#141210');
+        root.style.setProperty('--text-secondary', '#575049');
+        root.style.setProperty('--text-muted', '#7C7267');
+        root.style.setProperty('--border', '#DDD6CB');
+        root.style.setProperty('--border-soft', '#EAE4D9');
+      } else {
+        root.style.setProperty('--bg', theme.bgOverride || '#FFFFFF');
+        root.style.setProperty('--bg-alt', '#FAFAFA');
+        root.style.setProperty('--text', theme.textOverride || '#111111');
+        root.style.setProperty('--text-secondary', '#555555');
+        root.style.setProperty('--text-muted', '#888888');
+        root.style.setProperty('--border', '#E5E7EB');
+        root.style.setProperty('--border-soft', '#F3F4F6');
+      }
     }
 
     root.style.setProperty('--accent', tokens.accent);
@@ -207,16 +235,31 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const fontMap: Record<string, string> = {
       'DM Sans': "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+      'Space Grotesk': "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
       'Cabinet Grotesk': "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
       Satoshi: "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
       Inter: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
       Poppins: "'Poppins', -apple-system, BlinkMacSystemFont, sans-serif",
       Manrope: "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
       Roboto: "'Roboto', -apple-system, BlinkMacSystemFont, sans-serif",
+      'IBM Plex Mono': "'IBM Plex Mono', 'JetBrains Mono', monospace",
     };
-    root.style.setProperty('--font-heading', fontMap[theme.fontFamily] || fontMap['DM Sans']);
-    root.style.setProperty('--font-body', fontMap[theme.fontFamily] || fontMap['DM Sans']);
-    root.style.setProperty('--radius-base', `${theme.borderRadius}px`);
+    const fallbackSiteFont = isEditorial ? fontMap['Space Grotesk'] : fontMap['DM Sans'];
+    const siteFont = (theme.fontFamily && fontMap[theme.fontFamily]) || fallbackSiteFont;
+    const monoChoice = theme.monoFontFamily || (isEditorial ? 'IBM Plex Mono' : 'JetBrains Mono');
+    const monoFont =
+      monoChoice === 'Same as site'
+        ? siteFont
+        : monoChoice === 'IBM Plex Mono'
+        ? "'IBM Plex Mono', 'JetBrains Mono', monospace"
+        : "'JetBrains Mono', monospace";
+
+    root.style.setProperty('--font-heading', siteFont);
+    root.style.setProperty('--font-body', siteFont);
+    root.style.setProperty('--font-sans', siteFont);
+    root.style.setProperty('--font-mono', monoFont);
+    document.body.style.fontFamily = siteFont;
+    root.style.setProperty('--radius-base', `${isEditorial ? 2 : theme.borderRadius}px`);
   }, [theme, effectiveAccent, effectiveNightStyle, resolvedIsDark]);
 
   const updateTheme = async (updates: Partial<ThemeSettings>) => {

@@ -237,7 +237,18 @@ export type AccentName =
 export type LightPreset = AccentName | 'black';
 export type StylePreset = 'modern' | 'minimal' | 'apple' | 'google' | 'soft';
 export type DarkPreset = 'dark' | 'github' | 'dracula' | 'nord' | 'cyberpunk';
-export type FontFamily = 'Cabinet Grotesk' | 'Satoshi' | 'Inter' | 'Poppins' | 'Manrope' | 'Roboto' | 'DM Sans';
+export type FontFamily =
+  | 'Cabinet Grotesk'
+  | 'Satoshi'
+  | 'Inter'
+  | 'Poppins'
+  | 'Manrope'
+  | 'Roboto'
+  | 'DM Sans'
+  | 'Space Grotesk'
+  | 'IBM Plex Mono';
+export type MonoFontFamily = 'JetBrains Mono' | 'IBM Plex Mono' | 'Same as site';
+export type DesignVariant = 'classic' | 'editorial';
 export type ButtonStyle = 'pill' | 'rounded' | 'square';
 export type CardStyle = 'filled' | 'outline' | 'glass' | 'gradient';
 export type ShadowIntensity = 'low' | 'medium' | 'strong';
@@ -303,6 +314,8 @@ export interface ThemeSettings {
   effects3dEnabled?: boolean;
   hero3dEnabled?: boolean;
   effectStrength?: EffectStrength;
+  designVariant?: DesignVariant;
+  monoFontFamily?: MonoFontFamily;
 }
 
 export interface SectionVisibility {

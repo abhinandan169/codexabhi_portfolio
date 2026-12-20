@@ -13,6 +13,7 @@ import {
   Heart,
   ExternalLink,
 } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 
 interface FooterProps {
   profile: Profile;
@@ -20,7 +21,18 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
+  const { theme } = useTheme();
+  const isEditorial = theme.designVariant === 'editorial';
   const firstName = (profile.name || 'Abhinandan').trim().split(' ')[0];
+  const initials =
+    (profile.name || 'Abhinandan Kumar')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join('')
+      .toUpperCase() || 'AK';
   const tagline =
     profile.footer_tagline ||
     'BCA student & aspiring Software Engineer building clean Python and web projects.';
@@ -71,33 +83,60 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
   return (
     <footer
       data-testid="portfolio-footer"
-      className="bg-[#111111] text-gray-400 py-12 text-sm border-t border-white/10"
+      className={`text-sm border-t ${
+        isEditorial
+          ? 'bg-[#0E0D0B] text-[#A69E93] border-[#2A2622] py-14'
+          : 'bg-[#111111] text-gray-400 border-white/10 py-12'
+      }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Column 1: Logo + Name + Tagline */}
           <div>
             <a href="/#home" className="inline-flex items-center gap-2.5 mb-3">
-              <div className="w-9 h-9 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center shadow-sm">
-                <Code2 size={20} className="text-white stroke-[2.2]" />
-              </div>
-              <span className="font-heading font-bold text-xl text-white tracking-tight">
-                {firstName}
-                <span className="text-[var(--accent)]">.</span>
-              </span>
+              {isEditorial ? (
+                <span className="font-heading font-extrabold text-2xl text-[#F6F2EA] tracking-tight">
+                  {initials}
+                  <span className="text-[var(--accent)]">.</span>
+                </span>
+              ) : (
+                <>
+                  <div className="w-9 h-9 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center shadow-sm">
+                    <Code2 size={20} className="text-white stroke-[2.2]" />
+                  </div>
+                  <span className="font-heading font-bold text-xl text-white tracking-tight">
+                    {firstName}
+                    <span className="text-[var(--accent)]">.</span>
+                  </span>
+                </>
+              )}
             </a>
-            <p className="text-sm text-gray-400 leading-relaxed max-w-xs">{tagline}</p>
+            <p className={`text-sm leading-relaxed max-w-xs ${isEditorial ? 'text-[#A69E93]' : 'text-gray-400'}`}>
+              {tagline}
+            </p>
           </div>
 
           {/* Column 2: Quick Links (2-column link grid) */}
           <div>
-            <h3 className="font-heading font-bold text-white text-base mb-4">Quick Links</h3>
+            <h3
+              className={
+                isEditorial
+                  ? 'font-mono text-[11px] uppercase tracking-[0.2em] text-[#F6F2EA] mb-4'
+                  : 'font-heading font-bold text-white text-base mb-4'
+              }
+            >
+              Quick Links
+            </h3>
             <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 max-w-xs">
               {quickLinks.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
-                  className="text-sm text-gray-400 hover:text-[var(--accent)] transition-colors"
+                  className={`hover:text-[var(--accent)] transition-colors ${
+                    isEditorial
+                      ? 'font-mono text-[11px] uppercase tracking-[0.14em] text-[#A69E93]'
+                      : 'text-sm text-gray-400'
+                  }`}
                 >
                   {item.label}
                 </a>
@@ -107,7 +146,15 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
 
           {/* Column 3: Connect (ALL enabled social links as square icon buttons) */}
           <div>
-            <h3 className="font-heading font-bold text-white text-base mb-4">Connect</h3>
+            <h3
+              className={
+                isEditorial
+                  ? 'font-mono text-[11px] uppercase tracking-[0.2em] text-[#F6F2EA] mb-4'
+                  : 'font-heading font-bold text-white text-base mb-4'
+              }
+            >
+              Connect
+            </h3>
             <div className="flex flex-wrap gap-2.5">
               {enabledLinks.map((link) => {
                 const href = getSocialHref(link);
@@ -120,7 +167,11 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
                     title={link.label}
                     aria-label={link.label}
                     data-testid={`footer-social-${link.platform}`}
-                    className="w-10 h-10 rounded-xl bg-white/5 text-white hover:bg-[var(--accent)] transition-colors flex items-center justify-center"
+                    className={`w-10 h-10 flex items-center justify-center transition-colors ${
+                      isEditorial
+                        ? 'rounded-[2px] border border-[#2A2622] bg-[#161412] text-[#F6F2EA] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                        : 'rounded-xl bg-white/5 text-white hover:bg-[var(--accent)]'
+                    }`}
                   >
                     {getSocialIcon(link.platform)}
                   </a>

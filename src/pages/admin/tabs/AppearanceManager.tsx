@@ -8,6 +8,9 @@ import {
   AnimationSpeed,
   CardBorderEffect,
   EffectStrength,
+  DesignVariant,
+  FontFamily,
+  MonoFontFamily,
 } from '../../../types';
 import {
   ACCENT_SWATCH_LIST,
@@ -15,7 +18,7 @@ import {
   resolveAccentTokens,
   getContrastRatio,
 } from '../../../lib/colors';
-import { Sun, Moon, Monitor, Check, Users, Palette } from 'lucide-react';
+import { Sun, Moon, Monitor, Check, Users, Palette, LayoutTemplate, Type } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const AppearanceManager: React.FC = () => {
@@ -32,6 +35,48 @@ export const AppearanceManager: React.FC = () => {
 
   const currentDefaultMode = theme.defaultMode || (theme.isDark ? 'night' : 'day');
   const currentDefaultAccent = theme.defaultAccent || theme.lightPreset || 'red';
+  const currentDesignVariant: DesignVariant =
+    theme.designVariant === 'editorial' ? 'editorial' : 'classic';
+
+  const handleSelectDesignVariant = async (variant: DesignVariant) => {
+    setSaving(true);
+    try {
+      if (variant === 'editorial') {
+        const burntOrange = '#D95B16';
+        const tokens = resolveAccentTokens('custom', false, burntOrange);
+        await updateTheme({
+          designVariant: 'editorial',
+          fontFamily: 'Space Grotesk',
+          monoFontFamily: 'IBM Plex Mono',
+          defaultAccent: 'custom',
+          lightPreset: 'custom',
+          customAccentHex: burntOrange,
+          primaryColor: tokens.accent,
+          primaryHover: tokens.accentHover,
+          primaryLight: tokens.accentLight,
+        });
+        setCustomHexInput(burntOrange);
+        toast.success('Switched to Editorial Studio design!');
+      } else {
+        const redTokens = resolveAccentTokens('red', false);
+        await updateTheme({
+          designVariant: 'classic',
+          fontFamily: 'DM Sans',
+          monoFontFamily: 'JetBrains Mono',
+          defaultAccent: 'red',
+          lightPreset: 'red',
+          primaryColor: redTokens.accent,
+          primaryHover: redTokens.accentHover,
+          primaryLight: redTokens.accentLight,
+        });
+        toast.success('Switched to Classic Modern design!');
+      }
+    } catch {
+      // handled in ThemeContext
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleSelectSwatch = async (key: LightPreset, label: string) => {
     setSaving(true);
@@ -97,6 +142,175 @@ export const AppearanceManager: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Column */}
         <div className="lg:col-span-8 space-y-6">
+          {/* Portfolio Design Style Switcher */}
+          <div className="card-soft p-6 bg-white dark:bg-[#141416] border border-[var(--border)] space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <LayoutTemplate size={18} className="text-[var(--accent)]" />
+                <div>
+                  <h3 className="font-heading font-bold text-base text-[var(--text)]">
+                    Portfolio Design Style
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Switch your full portfolio look, font pairing, and hero layout anytime.
+                  </p>
+                </div>
+              </div>
+              <span className="text-[11px] font-mono uppercase text-[var(--accent-text)] font-semibold">
+                {currentDesignVariant === 'editorial' ? 'Editorial' : 'Classic'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Classic Modern */}
+              <button
+                type="button"
+                disabled={saving}
+                data-testid="design-variant-classic"
+                onClick={() => void handleSelectDesignVariant('classic')}
+                className={`p-4 rounded-xl border text-left transition-all flex flex-col gap-3 ${
+                  currentDesignVariant === 'classic'
+                    ? 'border-[var(--accent)] ring-2 ring-[var(--accent-light)] bg-[var(--bg-alt)]'
+                    : 'border-[var(--border)] hover:border-[var(--text-muted)]'
+                }`}
+              >
+                <div className="w-full h-24 rounded-lg border border-black/10 overflow-hidden bg-white p-3 flex items-center justify-between">
+                  <div className="space-y-1.5">
+                    <div className="w-16 h-2 rounded-full bg-red-500/80" />
+                    <div className="w-24 h-3 rounded bg-neutral-900" />
+                    <div className="w-14 h-4 rounded-full bg-red-600 mt-2" />
+                  </div>
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-500 to-rose-400 border-2 border-white shadow-sm" />
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-sm font-bold text-[var(--text)] block">
+                      Classic Modern
+                    </span>
+                    <span className="text-[11px] text-[var(--text-secondary)]">
+                      DM Sans · Rounded pills · Circular photo hero
+                    </span>
+                  </div>
+                  {currentDesignVariant === 'classic' && (
+                    <Check size={16} className="text-[var(--accent-text)] shrink-0 mt-0.5" />
+                  )}
+                </div>
+              </button>
+
+              {/* Editorial Studio */}
+              <button
+                type="button"
+                disabled={saving}
+                data-testid="design-variant-editorial"
+                onClick={() => void handleSelectDesignVariant('editorial')}
+                className={`p-4 rounded-xl border text-left transition-all flex flex-col gap-3 ${
+                  currentDesignVariant === 'editorial'
+                    ? 'border-[var(--accent)] ring-2 ring-[var(--accent-light)] bg-[var(--bg-alt)]'
+                    : 'border-[var(--border)] hover:border-[var(--text-muted)]'
+                }`}
+              >
+                <div className="w-full h-24 rounded-[2px] border border-[#DDD6CB] overflow-hidden bg-[#FAF6F0] p-3 flex items-center justify-between">
+                  <div className="space-y-1">
+                    <div className="w-14 h-1.5 rounded-full bg-[#D95B16]/70" />
+                    <div className="w-20 h-3 rounded-[1px] bg-[#141210]" />
+                    <div className="w-16 h-3 rounded-[1px] bg-[#C45111]" />
+                    <div className="w-14 h-3.5 rounded-[1px] bg-[#141210] mt-1.5" />
+                  </div>
+                  <div className="relative w-14 h-14 flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-full border border-[#D95B16]/40" />
+                    <div className="absolute inset-2 rounded-full border border-[#D95B16]/60" />
+                    <span className="font-mono text-[10px] font-bold text-[#141210]/45">AK</span>
+                  </div>
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-sm font-bold text-[var(--text)] block">
+                      Editorial Studio
+                    </span>
+                    <span className="text-[11px] text-[var(--text-secondary)]">
+                      Space Grotesk + IBM Plex Mono · Cream/Obsidian · Orbit rings
+                    </span>
+                  </div>
+                  {currentDesignVariant === 'editorial' && (
+                    <Check size={16} className="text-[var(--accent-text)] shrink-0 mt-0.5" />
+                  )}
+                </div>
+              </button>
+            </div>
+
+            {/* Font Family Selectors (Site + Labels/Mono) */}
+            <div className="pt-3 border-t border-[var(--border-soft)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <Type size={14} className="text-[var(--accent)]" />
+                  <label
+                    htmlFor="font-family-select"
+                    className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold"
+                  >
+                    Site Font (All Headings &amp; Body)
+                  </label>
+                </div>
+                <select
+                  id="font-family-select"
+                  data-testid="font-family-select"
+                  value={theme.fontFamily || 'DM Sans'}
+                  onChange={async (e) => {
+                    const font = e.target.value as FontFamily;
+                    try {
+                      await updateTheme({ fontFamily: font });
+                      toast.success(`Site font changed to ${font}.`);
+                    } catch {
+                      // handled in ThemeContext
+                    }
+                  }}
+                  className="input-x text-xs"
+                >
+                  <option value="DM Sans">DM Sans (Classic)</option>
+                  <option value="Space Grotesk">Space Grotesk (Editorial)</option>
+                  <option value="Inter">Inter (Clean Sans)</option>
+                  <option value="Poppins">Poppins</option>
+                  <option value="Manrope">Manrope</option>
+                  <option value="Roboto">Roboto</option>
+                  <option value="IBM Plex Mono">IBM Plex Mono (Full Mono)</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <Type size={14} className="text-[var(--accent)]" />
+                  <label
+                    htmlFor="mono-font-family-select"
+                    className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold"
+                  >
+                    Labels &amp; Mono Font
+                  </label>
+                </div>
+                <select
+                  id="mono-font-family-select"
+                  data-testid="mono-font-family-select"
+                  value={
+                    theme.monoFontFamily ||
+                    (currentDesignVariant === 'editorial' ? 'IBM Plex Mono' : 'JetBrains Mono')
+                  }
+                  onChange={async (e) => {
+                    const monoFont = e.target.value as MonoFontFamily;
+                    try {
+                      await updateTheme({ monoFontFamily: monoFont });
+                      toast.success(`Labels font changed to ${monoFont}.`);
+                    } catch {
+                      // handled in ThemeContext
+                    }
+                  }}
+                  className="input-x text-xs"
+                >
+                  <option value="JetBrains Mono">JetBrains Mono (Classic)</option>
+                  <option value="IBM Plex Mono">IBM Plex Mono (Editorial)</option>
+                  <option value="Same as site">Same as Site Font (100% Unified)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           {/* Visitor Defaults & Controls */}
           <div className="card-soft p-6 bg-white dark:bg-[#141416] border border-[var(--border)] space-y-6">
             <div className="flex items-center justify-between">

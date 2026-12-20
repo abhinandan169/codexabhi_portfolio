@@ -58,6 +58,15 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
   const canCustomize = theme.allowVisitorCustomization !== false;
+  const isEditorial = theme.designVariant === 'editorial';
+  const initials = (profile.name || 'Abhinandan Kumar')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase() || 'AK';
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -259,13 +268,22 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
           data-testid="navbar-logo"
           className="flex items-center gap-2.5 group shrink-0 focus-visible:outline-none"
         >
-          <div className="w-9 h-9 rounded-xl bg-[var(--accent)] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200">
-            <Code2 size={20} className="stroke-[2.2]" style={{ color: 'var(--accent-fg, #FFFFFF)' }} />
-          </div>
-          <span className="font-heading font-bold text-xl tracking-tight text-[var(--text)] whitespace-nowrap">
-            {profile.name || 'Abhinandan'}
-            <span className="text-[var(--accent)]">.</span>
-          </span>
+          {isEditorial ? (
+            <span className="font-heading font-extrabold text-xl tracking-tight text-[var(--text)] whitespace-nowrap">
+              {initials}
+              <span className="text-[var(--accent)]">.</span>
+            </span>
+          ) : (
+            <>
+              <div className="w-9 h-9 rounded-xl bg-[var(--accent)] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200">
+                <Code2 size={20} className="stroke-[2.2]" style={{ color: 'var(--accent-fg, #FFFFFF)' }} />
+              </div>
+              <span className="font-heading font-bold text-xl tracking-tight text-[var(--text)] whitespace-nowrap">
+                {profile.name || 'Abhinandan'}
+                <span className="text-[var(--accent)]">.</span>
+              </span>
+            </>
+          )}
         </a>
 
         {/* Desktop Nav Links (Visible at >= 1100px) */}
@@ -281,9 +299,13 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
                 key={item.id}
                 href={resolveHref(item.href)}
                 data-testid={`nav-link-${item.id}`}
-                className={`relative px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`relative px-2.5 xl:px-3 py-2 transition-colors whitespace-nowrap ${
+                  isEditorial
+                    ? 'font-mono text-[11px] uppercase tracking-[0.14em]'
+                    : 'text-sm font-medium'
+                } ${
                   isActive
-                    ? 'text-[var(--accent)] font-semibold'
+                    ? 'text-[var(--accent-text)] font-semibold'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text)]'
                 }`}
               >
@@ -308,7 +330,9 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
               data-testid="navbar-theme-toggle"
               aria-label={canCustomize ? 'Open theme settings' : 'Toggle day or night mode'}
               aria-expanded={canCustomize ? themePopoverOpen : undefined}
-              className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--bg-alt)] transition-colors"
+              className={`w-9 h-9 flex items-center justify-center border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--bg-alt)] transition-colors ${
+                isEditorial ? 'rounded-[2px]' : 'rounded-full'
+              }`}
             >
               {resolvedIsDark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
@@ -326,25 +350,47 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
           </div>
 
           {/* Hire Me CTA Button */}
-          <Magnetic>
+          {!isEditorial && (
+            <Magnetic>
+              <a
+                href={resolveHref('#contact')}
+                data-testid="navbar-cta-hire"
+                className="btn-primary text-xs !py-2 !px-3.5 sm:!px-4 shrink-0 shadow-sm"
+              >
+                <span>Hire Me</span>
+                <ArrowUpRight size={14} />
+              </a>
+            </Magnetic>
+          )}
+          {isEditorial && (
             <a
               href={resolveHref('#contact')}
               data-testid="navbar-cta-hire"
-              className="btn-primary text-xs !py-2 !px-3.5 sm:!px-4 shrink-0 shadow-sm"
+              className="hidden min-[1100px]:inline-flex btn-primary !text-[11px] !py-2 !px-4 shrink-0"
             >
-              <span>Hire Me</span>
-              <ArrowUpRight size={14} />
+              <span>Work With Me</span>
+              <ArrowUpRight size={13} />
             </a>
-          </Magnetic>
+          )}
 
-          {/* Mobile Hamburger Toggle */}
+          {/* Mobile Hamburger / [ MENU ] Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             data-testid="navbar-mobile-toggle"
             aria-label="Toggle navigation menu"
-            className="min-[1100px]:hidden p-2 rounded-xl text-[var(--text)] hover:bg-[var(--bg-alt)] border border-[var(--border)] focus:outline-none shrink-0"
+            className={
+              isEditorial
+                ? 'min-[1100px]:hidden px-2 py-1.5 font-mono text-xs tracking-[0.16em] uppercase text-[var(--accent-text)] hover:opacity-80 focus:outline-none shrink-0'
+                : 'min-[1100px]:hidden p-2 rounded-xl text-[var(--text)] hover:bg-[var(--bg-alt)] border border-[var(--border)] focus:outline-none shrink-0'
+            }
           >
-            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+            {isEditorial ? (
+              <span>{mobileMenuOpen ? '[ CLOSE ]' : '[ MENU ]'}</span>
+            ) : mobileMenuOpen ? (
+              <X size={19} />
+            ) : (
+              <Menu size={19} />
+            )}
           </button>
         </div>
       </div>

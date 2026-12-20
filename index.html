@@ -13,10 +13,10 @@
     <meta name="twitter:image" content="/og-image.svg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Google Fonts: DM Sans (headings & body) + JetBrains Mono (labels/code) -->
+    <!-- Google Fonts: DM Sans (Classic), Space Grotesk & Inter (Editorial), JetBrains Mono & IBM Plex Mono (Labels/Code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400;1,9..40,500&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <!-- Apply saved theme before first paint to prevent white flash -->
     <script>
@@ -28,6 +28,8 @@
           var visitorRaw = localStorage.getItem('visitor_theme_settings');
           var visitor = visitorRaw ? JSON.parse(visitorRaw) : {};
           var canCustomize = adminTheme.allowVisitorCustomization !== false;
+          var designVariant = adminTheme.designVariant === 'editorial' ? 'editorial' : 'classic';
+          root.dataset.design = designVariant;
 
           var mode = (canCustomize && visitor.mode) || adminTheme.defaultMode || (adminTheme.isDark ? 'night' : 'day');
           var isDark = mode === 'night' ? true : mode === 'day' ? false : window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -61,28 +63,76 @@
 
           if (isDark) {
             root.classList.add('dark');
-            var nsKey = (canCustomize && visitor.nightStyle) || adminTheme.darkPreset || 'dark';
-            var ns = nightStyles[nsKey] || nightStyles.dark;
-            root.style.setProperty('--bg', ns[0]);
-            root.style.setProperty('--bg-alt', ns[1]);
-            root.style.setProperty('--text', ns[2]);
-            root.style.setProperty('--text-secondary', ns[3]);
-            root.style.setProperty('--border', ns[4]);
-            root.style.setProperty('--border-soft', ns[5]);
+            if (designVariant === 'editorial') {
+              root.style.setProperty('--bg', '#0E0D0B');
+              root.style.setProperty('--bg-alt', '#161412');
+              root.style.setProperty('--text', '#F6F2EA');
+              root.style.setProperty('--text-secondary', '#A69E93');
+              root.style.setProperty('--border', '#2A2622');
+              root.style.setProperty('--border-soft', '#1F1C19');
+            } else {
+              var nsKey = (canCustomize && visitor.nightStyle) || adminTheme.darkPreset || 'dark';
+              var ns = nightStyles[nsKey] || nightStyles.dark;
+              root.style.setProperty('--bg', ns[0]);
+              root.style.setProperty('--bg-alt', ns[1]);
+              root.style.setProperty('--text', ns[2]);
+              root.style.setProperty('--text-secondary', ns[3]);
+              root.style.setProperty('--border', ns[4]);
+              root.style.setProperty('--border-soft', ns[5]);
+            }
           } else {
             root.classList.remove('dark');
-            root.style.setProperty('--bg', '#FFFFFF');
-            root.style.setProperty('--bg-alt', '#FAFAFA');
-            root.style.setProperty('--text', '#111111');
-            root.style.setProperty('--text-secondary', '#555555');
-            root.style.setProperty('--border', '#E5E7EB');
-            root.style.setProperty('--border-soft', '#F3F4F6');
+            if (designVariant === 'editorial') {
+              root.style.setProperty('--bg', '#FAF6F0');
+              root.style.setProperty('--bg-alt', '#F2ECE1');
+              root.style.setProperty('--text', '#141210');
+              root.style.setProperty('--text-secondary', '#575049');
+              root.style.setProperty('--border', '#DDD6CB');
+              root.style.setProperty('--border-soft', '#EAE4D9');
+            } else {
+              root.style.setProperty('--bg', '#FFFFFF');
+              root.style.setProperty('--bg-alt', '#FAFAFA');
+              root.style.setProperty('--text', '#111111');
+              root.style.setProperty('--text-secondary', '#555555');
+              root.style.setProperty('--border', '#E5E7EB');
+              root.style.setProperty('--border-soft', '#F3F4F6');
+            }
           }
-          root.style.setProperty('--accent', pal[0]);
-          root.style.setProperty('--accent-hover', pal[1]);
-          root.style.setProperty('--accent-light', pal[2]);
-          root.style.setProperty('--accent-fg', pal[3]);
-          root.style.setProperty('--accent-text', pal[4]);
+          if (accentKey === 'custom' && /^#[0-9a-fA-F]{6}$/.test(adminTheme.customAccentHex || adminTheme.primaryColor || '')) {
+            var ch = (adminTheme.customAccentHex || adminTheme.primaryColor).toUpperCase();
+            root.style.setProperty('--accent', ch);
+            root.style.setProperty('--accent-hover', ch);
+            root.style.setProperty('--accent-light', isDark ? 'rgba(217,91,22,0.16)' : '#FDEEE4');
+            root.style.setProperty('--accent-fg', '#FFFFFF');
+            root.style.setProperty('--accent-text', isDark ? '#FB923C' : '#B8470D');
+          } else {
+            root.style.setProperty('--accent', pal[0]);
+            root.style.setProperty('--accent-hover', pal[1]);
+            root.style.setProperty('--accent-light', pal[2]);
+            root.style.setProperty('--accent-fg', pal[3]);
+            root.style.setProperty('--accent-text', pal[4]);
+          }
+          var fontStacks = {
+            'DM Sans': "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+            'Space Grotesk': "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
+            'Inter': "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            'Poppins': "'Poppins', -apple-system, BlinkMacSystemFont, sans-serif",
+            'Manrope': "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
+            'Roboto': "'Roboto', -apple-system, BlinkMacSystemFont, sans-serif",
+            'IBM Plex Mono': "'IBM Plex Mono', 'JetBrains Mono', monospace"
+          };
+          var defaultHeadingFont = designVariant === 'editorial' ? fontStacks['Space Grotesk'] : fontStacks['DM Sans'];
+          var chosenFontStack = (adminTheme.fontFamily && fontStacks[adminTheme.fontFamily]) || defaultHeadingFont;
+          var monoSetting = adminTheme.monoFontFamily || (designVariant === 'editorial' ? 'IBM Plex Mono' : 'JetBrains Mono');
+          var monoStack = monoSetting === 'Same as site'
+            ? chosenFontStack
+            : monoSetting === 'IBM Plex Mono'
+            ? "'IBM Plex Mono', 'JetBrains Mono', monospace"
+            : "'JetBrains Mono', monospace";
+          root.style.setProperty('--font-heading', chosenFontStack);
+          root.style.setProperty('--font-body', chosenFontStack);
+          root.style.setProperty('--font-sans', chosenFontStack);
+          root.style.setProperty('--font-mono', monoStack);
         } catch (e) {}
       })();
     </script>
