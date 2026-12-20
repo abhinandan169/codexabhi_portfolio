@@ -14,6 +14,21 @@ export type AccentPresetKey =
   | 'sky'
   | 'fuchsia'
   | 'slate'
+  | 'crimson'
+  | 'coral'
+  | 'gold'
+  | 'yellow'
+  | 'emerald'
+  | 'forest'
+  | 'mint'
+  | 'olive'
+  | 'aqua'
+  | 'cobalt'
+  | 'navy'
+  | 'violet'
+  | 'plum'
+  | 'magenta'
+  | 'bronze'
   | 'black'
   | 'custom';
 
@@ -178,6 +193,156 @@ export const ACCENT_SWATCHES: AccentPaletteEntry[] = [
     nightHex: '#94A3B8',
     nightHover: '#CBD5E1',
     nightLight: 'rgba(148, 163, 184, 0.14)',
+  },
+  {
+    key: 'crimson',
+    name: 'Crimson',
+    dayHex: '#B91C1C',
+    dayHover: '#991B1B',
+    dayLight: '#FEF2F2',
+    nightHex: '#F87171',
+    nightHover: '#FCA5A5',
+    nightLight: 'rgba(248, 113, 113, 0.14)',
+  },
+  {
+    key: 'coral',
+    name: 'Coral',
+    dayHex: '#E04F33',
+    dayHover: '#C23E25',
+    dayLight: '#FFF1EE',
+    nightHex: '#FF7E66',
+    nightHover: '#FFA08E',
+    nightLight: 'rgba(255, 126, 102, 0.14)',
+  },
+  {
+    key: 'gold',
+    name: 'Gold',
+    dayHex: '#B47B00',
+    dayHover: '#8F6100',
+    dayLight: '#FFF9E6',
+    nightHex: '#F5C451',
+    nightHover: '#F8D47C',
+    nightLight: 'rgba(245, 196, 81, 0.14)',
+  },
+  {
+    key: 'yellow',
+    name: 'Yellow',
+    dayHex: '#A16207',
+    dayHover: '#854D0E',
+    dayLight: '#FEFCE8',
+    nightHex: '#FACC15',
+    nightHover: '#FDE047',
+    nightLight: 'rgba(250, 204, 21, 0.14)',
+  },
+  {
+    key: 'emerald',
+    name: 'Emerald',
+    dayHex: '#047857',
+    dayHover: '#065F46',
+    dayLight: '#ECFDF5',
+    nightHex: '#10B981',
+    nightHover: '#34D399',
+    nightLight: 'rgba(16, 185, 129, 0.14)',
+  },
+  {
+    key: 'forest',
+    name: 'Forest',
+    dayHex: '#166534',
+    dayHover: '#14532D',
+    dayLight: '#F0FDF4',
+    nightHex: '#4ADE80',
+    nightHover: '#86EFAC',
+    nightLight: 'rgba(74, 222, 128, 0.14)',
+  },
+  {
+    key: 'mint',
+    name: 'Mint',
+    dayHex: '#0D8A6F',
+    dayHover: '#0B6E59',
+    dayLight: '#E8FBF6',
+    nightHex: '#5EEAD4',
+    nightHover: '#99F6E4',
+    nightLight: 'rgba(94, 234, 212, 0.14)',
+  },
+  {
+    key: 'olive',
+    name: 'Olive',
+    dayHex: '#5A6E24',
+    dayHover: '#47571B',
+    dayLight: '#F5F7EC',
+    nightHex: '#B4C662',
+    nightHover: '#C8D684',
+    nightLight: 'rgba(180, 198, 98, 0.14)',
+  },
+  {
+    key: 'aqua',
+    name: 'Aqua',
+    dayHex: '#0E7C86',
+    dayHover: '#0A626A',
+    dayLight: '#E8FAFC',
+    nightHex: '#26E0D6',
+    nightHover: '#67ECE5',
+    nightLight: 'rgba(38, 224, 214, 0.14)',
+  },
+  {
+    key: 'cobalt',
+    name: 'Cobalt',
+    dayHex: '#1D4ED8',
+    dayHover: '#1E40AF',
+    dayLight: '#EFF6FF',
+    nightHex: '#5B8CFF',
+    nightHover: '#85A9FF',
+    nightLight: 'rgba(91, 140, 255, 0.14)',
+  },
+  {
+    key: 'navy',
+    name: 'Navy',
+    dayHex: '#1E3A8A',
+    dayHover: '#172554',
+    dayLight: '#EEF2FF',
+    nightHex: '#7AA2F7',
+    nightHover: '#9EB9FA',
+    nightLight: 'rgba(122, 162, 247, 0.14)',
+  },
+  {
+    key: 'violet',
+    name: 'Violet',
+    dayHex: '#7C3AED',
+    dayHover: '#6D28D9',
+    dayLight: '#F5F3FF',
+    nightHex: '#C084FC',
+    nightHover: '#D8B4FE',
+    nightLight: 'rgba(192, 132, 252, 0.14)',
+  },
+  {
+    key: 'plum',
+    name: 'Plum',
+    dayHex: '#86198F',
+    dayHover: '#701A75',
+    dayLight: '#FAE8FF',
+    nightHex: '#D972E5',
+    nightHover: '#E699EF',
+    nightLight: 'rgba(217, 114, 229, 0.14)',
+  },
+  {
+    key: 'magenta',
+    name: 'Magenta',
+    dayHex: '#BE185D',
+    dayHover: '#9D174D',
+    dayLight: '#FCE7F3',
+    nightHex: '#FF4F9A',
+    nightHover: '#FF7CB4',
+    nightLight: 'rgba(255, 79, 154, 0.14)',
+  },
+  {
+    key: 'bronze',
+    name: 'Bronze',
+    dayHex: '#9A4A1C',
+    dayHover: '#7C3A14',
+    dayLight: '#FDF3EC',
+    nightHex: '#E3976B',
+    nightHover: '#ECAF8C',
+    nightLight: 'rgba(227, 151, 107, 0.14)',
   },
 ];
 

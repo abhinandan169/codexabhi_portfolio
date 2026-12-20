@@ -124,7 +124,7 @@ export const AppearanceManager: React.FC = () => {
             Appearance &amp; Colors
           </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-            Pick default accent colors (15 presets or custom hex), dark style, and visitor theme options.
+            Pick default accent colors (30 presets or custom hex), night style, and visitor Day/Night mode.
           </p>
         </div>
 
@@ -369,10 +369,10 @@ export const AppearanceManager: React.FC = () => {
               </div>
             </div>
 
-            {/* 15 Accent Color Swatches */}
+            {/* 30 Accent Color Swatches */}
             <div>
               <label className="block text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold mb-2">
-                Accent Color Presets (15 Colors)
+                Accent Color Presets ({ACCENT_SWATCH_LIST.length} Colors)
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
                 {ACCENT_SWATCH_LIST.map((preset) => {
@@ -451,10 +451,10 @@ export const AppearanceManager: React.FC = () => {
             <label className="flex items-center justify-between p-4 rounded-xl bg-[var(--bg-alt)] border border-[var(--border)] cursor-pointer">
               <div>
                 <span className="text-sm font-semibold text-[var(--text)] block">
-                  Let visitors change theme colors
+                  Allow visitors to switch Day / Night mode
                 </span>
                 <span className="text-xs text-[var(--text-secondary)]">
-                  Show the color and mode picker in the top bar for visitors.
+                  Accent color and night style stay locked to your Admin choices.
                 </span>
               </div>
               <input
@@ -465,8 +465,8 @@ export const AppearanceManager: React.FC = () => {
                     await updateTheme({ allowVisitorCustomization: e.target.checked });
                     toast.success(
                       e.target.checked
-                        ? 'Visitors can now pick their own colors.'
-                        : 'Theme is now fixed to your defaults.'
+                        ? 'Visitors can switch Day / Night mode.'
+                        : 'Mode is now fixed to your default.'
                     );
                   } catch {
                     // handled

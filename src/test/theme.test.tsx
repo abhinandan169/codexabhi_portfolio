@@ -54,8 +54,8 @@ describe('color & accent utilities', () => {
     expect(normalizeHex('not-a-hex')).toBeNull();
   });
 
-  it('computes accessible text colors for all 15 built-in swatches in day and night modes', () => {
-    expect(ACCENT_SWATCHES).toHaveLength(15);
+  it('computes accessible text colors for all 30 built-in swatches in day and night modes', () => {
+    expect(ACCENT_SWATCHES).toHaveLength(30);
     for (const swatch of ACCENT_SWATCHES) {
       const dayTokens = resolveAccentTokens(swatch.key, false);
       expect(getContrastRatio(dayTokens.accentText, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
@@ -107,7 +107,7 @@ describe('ThemeProvider precedence', () => {
     });
 
     expect(screen.getByTestId('mode')).toHaveTextContent('night');
-    expect(screen.getByTestId('accent')).toHaveTextContent('blue');
+    expect(screen.getByTestId('accent')).toHaveTextContent('red');
     expect(screen.getByTestId('dark')).toHaveTextContent('true');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });

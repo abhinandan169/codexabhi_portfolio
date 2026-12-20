@@ -232,6 +232,21 @@ export type AccentName =
   | 'sky'
   | 'fuchsia'
   | 'slate'
+  | 'crimson'
+  | 'coral'
+  | 'gold'
+  | 'yellow'
+  | 'emerald'
+  | 'forest'
+  | 'mint'
+  | 'olive'
+  | 'aqua'
+  | 'cobalt'
+  | 'navy'
+  | 'violet'
+  | 'plum'
+  | 'magenta'
+  | 'bronze'
   | 'custom';
 
 export type LightPreset = AccentName | 'black';

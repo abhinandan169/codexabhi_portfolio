@@ -34,7 +34,7 @@
           var mode = (canCustomize && visitor.mode) || adminTheme.defaultMode || (adminTheme.isDark ? 'night' : 'day');
           var isDark = mode === 'night' ? true : mode === 'day' ? false : window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-          var accentKey = (canCustomize && visitor.accent) || adminTheme.defaultAccent || adminTheme.lightPreset || 'red';
+          var accentKey = adminTheme.defaultAccent || adminTheme.lightPreset || 'red';
           var accents = {
             red: { day: ['#E53935', '#C62828', '#FFEBEE', '#FFFFFF', '#D32F2F'], night: ['#EF5350', '#F44336', 'rgba(239,83,80,0.14)', '#0B0B0D', '#F87171'] },
             blue: { day: ['#2563EB', '#1D4ED8', '#EFF6FF', '#FFFFFF', '#2563EB'], night: ['#3B82F6', '#60A5FA', 'rgba(59,130,246,0.14)', '#0B0B0D', '#60A5FA'] },
@@ -50,7 +50,22 @@
             lime: { day: ['#65A30D', '#4D7C0F', '#F7FEE7', '#FFFFFF', '#4D7C0F'], night: ['#A3E635', '#BEF264', 'rgba(163,230,53,0.14)', '#0B0B0D', '#A3E635'] },
             sky: { day: ['#0284C7', '#0369A1', '#F0F9FF', '#FFFFFF', '#0369A1'], night: ['#38BDF8', '#7DD3FC', 'rgba(56,189,248,0.14)', '#0B0B0D', '#38BDF8'] },
             fuchsia: { day: ['#C026D3', '#A21CAF', '#FDF4FF', '#FFFFFF', '#A21CAF'], night: ['#E879F9', '#F0ABFC', 'rgba(232,121,249,0.14)', '#0B0B0D', '#E879F9'] },
-            slate: { day: ['#475569', '#334155', '#F8FAFC', '#FFFFFF', '#475569'], night: ['#94A3B8', '#CBD5E1', 'rgba(148,163,184,0.14)', '#0B0B0D', '#94A3B8'] }
+            slate: { day: ['#475569', '#334155', '#F8FAFC', '#FFFFFF', '#475569'], night: ['#94A3B8', '#CBD5E1', 'rgba(148,163,184,0.14)', '#0B0B0D', '#94A3B8'] },
+            crimson: { day: ['#B91C1C', '#991B1B', '#FEF2F2', '#FFFFFF', '#B91C1C'], night: ['#F87171', '#FCA5A5', 'rgba(248,113,113,0.14)', '#0B0B0D', '#F87171'] },
+            coral: { day: ['#E04F33', '#C23E25', '#FFF1EE', '#FFFFFF', '#B83920'], night: ['#FF7E66', '#FFA08E', 'rgba(255,126,102,0.14)', '#0B0B0D', '#FF7E66'] },
+            gold: { day: ['#B47B00', '#8F6100', '#FFF9E6', '#FFFFFF', '#8F6100'], night: ['#F5C451', '#F8D47C', 'rgba(245,196,81,0.14)', '#0B0B0D', '#F5C451'] },
+            yellow: { day: ['#A16207', '#854D0E', '#FEFCE8', '#FFFFFF', '#854D0E'], night: ['#FACC15', '#FDE047', 'rgba(250,204,21,0.14)', '#0B0B0D', '#FACC15'] },
+            emerald: { day: ['#047857', '#065F46', '#ECFDF5', '#FFFFFF', '#047857'], night: ['#10B981', '#34D399', 'rgba(16,185,129,0.14)', '#0B0B0D', '#34D399'] },
+            forest: { day: ['#166534', '#14532D', '#F0FDF4', '#FFFFFF', '#166534'], night: ['#4ADE80', '#86EFAC', 'rgba(74,222,128,0.14)', '#0B0B0D', '#4ADE80'] },
+            mint: { day: ['#0D8A6F', '#0B6E59', '#E8FBF6', '#FFFFFF', '#0B6E59'], night: ['#5EEAD4', '#99F6E4', 'rgba(94,234,212,0.14)', '#0B0B0D', '#5EEAD4'] },
+            olive: { day: ['#5A6E24', '#47571B', '#F5F7EC', '#FFFFFF', '#5A6E24'], night: ['#B4C662', '#C8D684', 'rgba(180,198,98,0.14)', '#0B0B0D', '#B4C662'] },
+            aqua: { day: ['#0E7C86', '#0A626A', '#E8FAFC', '#FFFFFF', '#0E7C86'], night: ['#26E0D6', '#67ECE5', 'rgba(38,224,214,0.14)', '#0B0B0D', '#26E0D6'] },
+            cobalt: { day: ['#1D4ED8', '#1E40AF', '#EFF6FF', '#FFFFFF', '#1D4ED8'], night: ['#5B8CFF', '#85A9FF', 'rgba(91,140,255,0.14)', '#0B0B0D', '#5B8CFF'] },
+            navy: { day: ['#1E3A8A', '#172554', '#EEF2FF', '#FFFFFF', '#1E3A8A'], night: ['#7AA2F7', '#9EB9FA', 'rgba(122,162,247,0.14)', '#0B0B0D', '#7AA2F7'] },
+            violet: { day: ['#7C3AED', '#6D28D9', '#F5F3FF', '#FFFFFF', '#7C3AED'], night: ['#C084FC', '#D8B4FE', 'rgba(192,132,252,0.14)', '#0B0B0D', '#C084FC'] },
+            plum: { day: ['#86198F', '#701A75', '#FAE8FF', '#FFFFFF', '#86198F'], night: ['#D972E5', '#E699EF', 'rgba(217,114,229,0.14)', '#0B0B0D', '#D972E5'] },
+            magenta: { day: ['#BE185D', '#9D174D', '#FCE7F3', '#FFFFFF', '#BE185D'], night: ['#FF4F9A', '#FF7CB4', 'rgba(255,79,154,0.14)', '#0B0B0D', '#FF4F9A'] },
+            bronze: { day: ['#9A4A1C', '#7C3A14', '#FDF3EC', '#FFFFFF', '#9A4A1C'], night: ['#E3976B', '#ECAF8C', 'rgba(227,151,107,0.14)', '#0B0B0D', '#E3976B'] }
           };
           var pal = (accents[accentKey] || accents.red)[isDark ? 'night' : 'day'];
 
@@ -71,7 +86,7 @@
               root.style.setProperty('--border', '#2A2622');
               root.style.setProperty('--border-soft', '#1F1C19');
             } else {
-              var nsKey = (canCustomize && visitor.nightStyle) || adminTheme.darkPreset || 'dark';
+              var nsKey = adminTheme.darkPreset || 'dark';
               var ns = nightStyles[nsKey] || nightStyles.dark;
               root.style.setProperty('--bg', ns[0]);
               root.style.setProperty('--bg-alt', ns[1]);

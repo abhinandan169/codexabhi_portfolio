@@ -1,22 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Menu,
   X,
   ArrowUpRight,
   Moon,
   Sun,
-  Monitor,
-  Check,
   Code2,
-  RotateCcw,
 } from 'lucide-react';
 import { Profile } from '../../types';
-import {
-  useTheme,
-  VisitorMode,
-  VisitorNightStyle,
-} from '../../context/ThemeContext';
-import { ACCENT_SWATCH_LIST, NIGHT_STYLE_THEMES, getContrastFg } from '../../lib/colors';
+import { useTheme } from '../../context/ThemeContext';
 import { Magnetic } from '../common/MotionPrimitives';
 
 interface NavbarProps {
@@ -36,28 +28,12 @@ const NAV_ITEMS = [
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
-  const {
-    theme,
-    toggleDarkMode,
-    visitorMode,
-    visitorAccent,
-    visitorNightStyle,
-    resolvedIsDark,
-    setVisitorMode,
-    setVisitorAccent,
-    setVisitorNightStyle,
-    resetVisitorTheme,
-  } = useTheme();
+  const { theme, toggleDarkMode, resolvedIsDark } = useTheme();
 
   const [activeSection, setActiveSection] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [themePopoverOpen, setThemePopoverOpen] = useState(false);
 
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const toggleBtnRef = useRef<HTMLButtonElement>(null);
-
-  const canCustomize = theme.allowVisitorCustomization !== false;
   const isEditorial = theme.designVariant === 'editorial';
   const initials = (profile.name || 'Abhinandan Kumar')
     .trim()
@@ -67,34 +43,6 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
     .map((p) => p[0])
     .join('')
     .toUpperCase() || 'AK';
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setThemePopoverOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  // Close theme popover on outside click
-  useEffect(() => {
-    if (!themePopoverOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(target) &&
-        toggleBtnRef.current &&
-        !toggleBtnRef.current.contains(target)
-      ) {
-        setThemePopoverOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [themePopoverOpen]);
 
   const isHome = typeof window !== 'undefined' && window.location.pathname === '/';
   const resolveHref = (href: string) => {
@@ -133,131 +81,6 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
     }
     return 'bg-[var(--bg)]/90 backdrop-blur-xl border-b border-[var(--border)] shadow-sm';
   };
-
-  const handleThemeButtonClick = () => {
-    if (!canCustomize) {
-      toggleDarkMode();
-    } else {
-      setThemePopoverOpen((prev) => !prev);
-    }
-  };
-
-  const nightStyleKeys: VisitorNightStyle[] = ['dark', 'github', 'nord', 'dracula'];
-
-  const renderThemeControls = () => (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <span className="font-heading font-bold text-sm text-[var(--text)]">Theme</span>
-        <button
-          type="button"
-          onClick={resetVisitorTheme}
-          data-testid="visitor-theme-reset"
-          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors"
-        >
-          <RotateCcw size={12} />
-          <span>Reset</span>
-        </button>
-      </div>
-
-      {/* Mode segmented control: Day | Night | Auto */}
-      <div>
-        <span className="block text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-2">
-          Mode
-        </span>
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--bg-alt)] border border-[var(--border)]">
-          {(
-            [
-              { key: 'day', label: 'Day', icon: <Sun size={14} /> },
-              { key: 'night', label: 'Night', icon: <Moon size={14} /> },
-              { key: 'auto', label: 'Auto', icon: <Monitor size={14} /> },
-            ] as { key: VisitorMode; label: string; icon: React.ReactNode }[]
-          ).map((item) => {
-            const active = visitorMode === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setVisitorMode(item.key)}
-                data-testid={`visitor-mode-${item.key}`}
-                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
-                  active
-                    ? 'bg-[var(--bg)] text-[var(--text)] shadow-sm border border-[var(--border)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text)]'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 15 Accent Color Swatches */}
-      <div>
-        <span className="block text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-2">
-          Accent Color
-        </span>
-        <div className="grid grid-cols-5 gap-2">
-          {ACCENT_SWATCH_LIST.map((swatch) => {
-            const color = resolvedIsDark ? swatch.nightHex : swatch.dayHex;
-            const fg = getContrastFg(color);
-            const selected = visitorAccent === swatch.key;
-            return (
-              <button
-                key={swatch.key}
-                type="button"
-                onClick={() => setVisitorAccent(swatch.key)}
-                title={swatch.name}
-                aria-label={`Select ${swatch.name} accent color`}
-                data-testid={`visitor-accent-${swatch.key}`}
-                className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center transition-transform hover:scale-110 ${
-                  selected ? 'ring-2 ring-offset-2 ring-[var(--text)] ring-offset-[var(--bg)]' : ''
-                }`}
-                style={{ backgroundColor: color, color: fg }}
-              >
-                {selected && <Check size={14} strokeWidth={3} />}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Night Style chips (only visible in resolved Night mode) */}
-      {resolvedIsDark && (
-        <div>
-          <span className="block text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-2">
-            Night Style
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            {nightStyleKeys.map((key) => {
-              const ns = NIGHT_STYLE_THEMES[key];
-              const active = visitorNightStyle === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setVisitorNightStyle(key)}
-                  data-testid={`visitor-night-${key}`}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                    active
-                      ? 'border-[var(--accent)] bg-[var(--accent-light)] text-[var(--accent)]'
-                      : 'border-[var(--border)] bg-[var(--bg-alt)] text-[var(--text-secondary)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  <span
-                    className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0"
-                    style={{ backgroundColor: ns.bg }}
-                  />
-                  <span>{ns.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <header className={`fixed top-0 left-0 right-0 h-16 z-50 transition-all duration-300 ${getNavBackground()}`}>
@@ -320,34 +143,20 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
           })}
         </nav>
 
-        {/* Right Action Zone (Only Day/Night toggle + Hire Me pill + mobile toggle) */}
+        {/* Right Action Zone (Public Day/Night toggle + Hire Me pill + mobile toggle) */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 relative">
-          {/* Theme Switcher Button */}
-          <div className="relative">
-            <button
-              ref={toggleBtnRef}
-              onClick={handleThemeButtonClick}
-              data-testid="navbar-theme-toggle"
-              aria-label={canCustomize ? 'Open theme settings' : 'Toggle day or night mode'}
-              aria-expanded={canCustomize ? themePopoverOpen : undefined}
-              className={`w-9 h-9 flex items-center justify-center border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--bg-alt)] transition-colors ${
-                isEditorial ? 'rounded-[2px]' : 'rounded-full'
-              }`}
-            >
-              {resolvedIsDark ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
-
-            {/* Desktop Popover (>= sm) */}
-            {canCustomize && themePopoverOpen && (
-              <div
-                ref={popoverRef}
-                data-testid="visitor-theme-popover"
-                className="hidden sm:block absolute right-0 mt-2.5 w-72 rounded-2xl p-4 bg-[var(--bg)] border border-[var(--border)] shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150"
-              >
-                {renderThemeControls()}
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={toggleDarkMode}
+            data-testid="navbar-theme-toggle"
+            title={resolvedIsDark ? 'Switch to Day mode' : 'Switch to Night mode'}
+            aria-label={resolvedIsDark ? 'Switch to Day mode' : 'Switch to Night mode'}
+            className={`w-9 h-9 flex items-center justify-center border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--bg-alt)] transition-colors ${
+              isEditorial ? 'rounded-[2px]' : 'rounded-full'
+            }`}
+          >
+            {resolvedIsDark ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
 
           {/* Hire Me CTA Button */}
           {!isEditorial && (
@@ -394,33 +203,6 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
           </button>
         </div>
       </div>
-
-      {/* Mobile Bottom Sheet for Theme Switcher (< sm) */}
-      {canCustomize && themePopoverOpen && (
-        <div className="sm:hidden fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-xs">
-          <div
-            className="fixed inset-0"
-            onClick={() => setThemePopoverOpen(false)}
-            aria-hidden="true"
-          />
-          <div
-            data-testid="visitor-theme-mobile-sheet"
-            className="relative w-full rounded-t-3xl bg-[var(--bg)] border-t border-[var(--border)] p-5 pb-7 shadow-2xl animate-in slide-in-from-bottom-6 duration-200 z-10"
-          >
-            <div className="flex justify-end mb-1">
-              <button
-                type="button"
-                onClick={() => setThemePopoverOpen(false)}
-                aria-label="Close theme menu"
-                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text)]"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            {renderThemeControls()}
-          </div>
-        </div>
-      )}
 
       {/* Mobile Drawer Menu (Visible below 1100px) */}
       {mobileMenuOpen && (

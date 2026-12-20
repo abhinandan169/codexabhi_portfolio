@@ -156,10 +156,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       : 'dark';
 
   const effectiveMode: VisitorMode = canCustomize && visitorPrefs.mode ? visitorPrefs.mode : adminDefaultMode;
-  const effectiveAccent: VisitorAccent =
-    canCustomize && visitorPrefs.accent ? visitorPrefs.accent : adminDefaultAccent;
-  const effectiveNightStyle: DarkPreset =
-    canCustomize && visitorPrefs.nightStyle ? visitorPrefs.nightStyle : theme.darkPreset || adminDefaultNightStyle;
+  const effectiveAccent: VisitorAccent = adminDefaultAccent;
+  const effectiveNightStyle: DarkPreset = theme.darkPreset || adminDefaultNightStyle;
 
   const resolvedIsDark =
     effectiveMode === 'night' ? true : effectiveMode === 'day' ? false : systemPrefersDark;
